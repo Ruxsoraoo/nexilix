@@ -135,6 +135,20 @@ function panelHtml(id) {
     <p style="margin-top:14px"><a class="btn primary" href="#sector/${id}">Open full page</a></p>`;
 }
 
+const flowRows = rows => `<div class="flow">${rows.map((r, i) => {
+  const ar = i ? '<div class="farr" aria-hidden="true"></div>' : '';
+  if (r.k === 'dec') return `${ar}<div class="frowd"><div class="fdec"><span>${esc(r.x)}</span></div><div class="fno${r.loop ? ' loop' : ''}"><span class="fnoarr" aria-hidden="true">${r.loop ? '↺' : '→'}</span> ${esc(r.no)}</div></div><div class="fyes">${esc(r.yes)}</div>`;
+  if (r.k === 'par') return `${ar}<div class="fpar">${r.x.map(x => `<div class="fbox">${esc(x)}</div>`).join('')}</div>${r.d ? `<div class="fd">${esc(r.d)}</div>` : ''}`;
+  if (r.k === 'note') return `<p class="note" style="margin-top:12px">${esc(r.x)}</p>`;
+  return `${ar}<div class="fbox ${r.k === 'start' ? 'fstart' : r.k === 'end' ? 'fend' : ''}">${esc(r.x)}${r.d ? `<div class="fd">${esc(r.d)}</div>` : ''}</div>`;
+}).join('')}</div>`;
+const FLOWHOW = howto(['Read from top to bottom. Rounded boxes are the start and the end; square boxes are steps.', 'A diamond is a question. The answer written under it continues down the chart; the answer on the right is the other outcome. ↺ means: fix it and go back to that question.', 'Boxes side by side happen at the same time.']);
+const flowCard = (id, opts = {}) => { const F = (D.flows || {})[id]; if (!F) return ''; return `<section class="card" id="flow-${id}"><h2>${opts.title || 'Flowchart: ' + esc(F.t)}</h2>${opts.how === false ? '' : FLOWHOW}${flowRows(F.rows)}${srcLinks(F.src)}</section>`; };
+const procFlow = (id, c, inn, out) => { const i = IDS.indexOf(id), up = inn.find(l => IDS.indexOf(l.a) < i) || inn[0], dn = out.find(l => IDS.indexOf(l.b) > i) || out[0];
+  return flowRows([{ k: 'start', x: up ? 'Starts from: ' + SHORT(up.a) : 'Start', d: up && up.d ? 'Receives: ' + up.d : '' }].concat(c.steps.map(x => ({ k: 'step', x }))).concat([{ k: 'end', x: dn ? 'Leads to: ' + SHORT(dn.b) : 'Output: ' + (c.docs[0] || ''), d: dn && dn.d ? 'Passes on: ' + dn.d : '' }])); };
+views.flows = () => `<section><span class="eyebrow">Practice</span><h1 style="margin-top:6px">Flowcharts</h1><p class="lead">The main processes drawn step by step, with the decisions that change what happens next. Every process page also has its own flowchart.</p></section>
+  <section class="card"><h2>All flowcharts</h2><ul class="pl">${Object.entries(D.flows).map(([k, F]) => `<li><a href="#flows" data-jump="flow-${k}">${esc(F.t)}</a> · <a href="${F.home}">related page</a></li>`).join('')}</ul><p class="eyebrow" style="margin-top:12px">Process flowcharts</p><div>${IDS.map(id => `<a class="chip" href="#sector/${id}">${esc(SHORT(id))}</a>`).join('')}</div></section>
+  ${Object.keys(D.flows).map((k, i) => flowCard(k, { how: i === 0 })).join('')}`;
 views.sector = id => {
   const s = S.find(x => x[0] === id); if (!s) return views.notfound();
   const c = D.content[id], i = IDS.indexOf(id);
@@ -143,7 +157,7 @@ views.sector = id => {
   const prev = IDS[i - 1], next = IDS[i + 1];
   return `<section class="stagehead"><div><span class="eyebrow">${secLink(id)} · process ${i + 1} of ${S.length}${NEW.has(id) ? ' · new' : ''}</span><h1 style="margin-top:6px">${esc(s[1])}</h1><p class="lead">${esc(c.plain)}</p></div><a class="btn" href="#map/${id}">Show on map</a></section>
   <section class="grid g2">
-    <div class="card"><h2>How it works</h2><ol class="steps">${c.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
+    <div class="card"><h2>How it works</h2>${procFlow(id, c, inn, out)}</div>
     <div class="card"><h2>Rules and documents</h2>
       <p class="eyebrow" style="margin-top:12px">GxP</p><div><span class="chip gxp">${esc(c.gxp)}</span></div>
       <p class="eyebrow" style="margin-top:12px">Official rules</p><div>${c.rules.map(r => `<span class="chip code">${esc(r)}</span>`).join('')}</div>
@@ -432,6 +446,7 @@ views.fda = () => { const X = D.fdapath;
   return `<section><span class="eyebrow">Science · Regulation</span><h1 style="margin-top:6px">How a medicine is approved in the US: FDA's five steps</h1><p class="lead">From the first molecule to watching safety after approval. The whole path usually takes 10 to 15 years, most of it research and trials. Each step below says what happens, which Nexilix section it belongs to, and where the lecture and FDA's own pages differ.</p></section>
   <section class="card"><h2>The five steps at a glance</h2>${howto(['Read left to right: each box is one step, in order. Click a box to jump to its details.', 'The coloured label under each box is the Nexilix section where that step lives.'])}<ol class="fsteps">${X.steps.map((st, i) => `<li><a href="#fda" data-jump="fs${i}"><span class="cnum">${i + 1}</span><strong>${esc(st.t)}</strong></a><span class="lv" style="background:${SEC[st.sec] ? SEC[st.sec].color : '#eee'};color:#fff">${SEC[st.sec] ? esc(SEC[st.sec].name) : ''}</span></li>`).join('')}</ol></section>
   ${X.steps.map((st, i) => `<section class="card cstep" id="fs${i}"><h2><span class="cnum">${i + 1}</span> ${esc(st.t)}</h2><p>${esc(st.what)}</p>${st.table ? `<div class="mxwrap" style="margin-top:8px"><table class="req"><tr><th>Phase</th><th>Who and how many</th><th>Length</th><th>Main purpose</th><th>Share of drugs that move on</th></tr>${st.table.map(r => `<tr>${r.map((c, j) => `<td>${j ? esc(c) : `<strong>${esc(c)}</strong>`}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}${st.facts.length ? `<ul class="pl" style="margin-top:8px">${st.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}${st.more ? `<p><a class="btn" href="${st.more[0]}">${esc(st.more[1])}</a></p>` : ''}<p class="note" style="margin-top:8px"><strong>Lecture and FDA compared:</strong> ${esc(st.check)}</p><p class="note">Source: <a href="${st.src[1]}" target="_blank" rel="noopener">FDA, ${esc(st.src[0])}</a> · Section: <a href="#section/${st.sec}">${SEC[st.sec] ? esc(SEC[st.sec].name) : ''}</a></p></section>`).join('')}
+  ${flowCard('fdaus')}
   ${(X.extra || []).map(regPart).join('')}
   <section class="card" id="regsrc"><h2>Sources</h2><p><strong>Original lecture:</strong> ${esc(X.lecture)}. Summarised in our own words; facts checked against FDA's pages and the studies linked in each part.</p>${srcLinks(X.src.concat(X.steps.map(s => ['FDA, ' + s.src[0], s.src[1]])))}<p class="note" style="margin-top:8px">FDA pages checked on 29 December 2026.</p></section>`; };
 views.expedited = () => { const X = D.expedited, stages = ['Development', 'Evidence for approval', 'Review'];
@@ -440,6 +455,7 @@ views.expedited = () => { const X = D.expedited, stages = ['Development', 'Evide
   <section class="card"><h2>Where each program acts</h2>${howto(['Each row is a program; a green label shows each stage it speeds up.', 'Read the table below for who qualifies and what the company gets.'])}<div class="mxwrap"><table class="req"><tr><th>Program</th>${stages.map(x => `<th>${x}</th>`).join('')}</tr>${X.progs.map(p => `<tr><td><strong>${esc(p[0])}</strong></td>${stages.map((x, i) => `<td style="text-align:center">${(at[p[1]] || []).includes(i) ? '<span class="lv ok">speeds up</span>' : ''}</td>`).join('')}</tr>`).join('')}</table></div></section>
   <section class="card"><h2>The four programs</h2><div class="mxwrap"><table class="req"><tr><th>Program</th><th>Who qualifies</th><th>What the company gets</th><th>How to get it</th></tr>${X.progs.map(p => `<tr><td><strong>${esc(p[0])}</strong></td><td>${esc(p[2])}</td><td>${esc(p[3])}</td><td>${esc(p[4])}</td></tr>`).join('')}</table></div>
   <h3 style="margin-top:14px">Good to know</h3><ul class="pl">${X.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></section>
+  ${flowCard('fdafast')}
   <section class="card"><h2>The same idea in the EU and Uzbekistan</h2>${howto(['Each row is one kind of speed-up; read across to see what the US, the EU and Uzbekistan offer for it.', 'The programs are similar in purpose, not identical in rules.'])}<div class="mxwrap"><table class="req"><tr><th>Kind of speed-up</th><th>US (FDA)</th><th>EU (EMA)</th><th>Uzbekistan</th></tr>${X.compare.map(r => `<tr>${r.map((c, i) => `<td>${i ? esc(c) : `<strong>${esc(c)}</strong>`}</td>`).join('')}</tr>`).join('')}</table></div><p class="note" style="margin-top:8px">See also <a href="#collect">how to collect the registration documents in Uzbekistan</a> and the <a href="#section/rg">Regulatory &amp; safety section</a>.</p></section>
   <section class="card"><h2>Sources</h2>${srcLinks(X.src)}<p class="note" style="margin-top:8px">Checked on 29 December 2026.</p></section>`; };
 views.collect = (arg) => { const C = D.collect, r = C.routes.some(x => x[0] === arg) ? arg : 'full', R = C.routes.find(x => x[0] === r), done = store.get('collect-' + r, {});
@@ -451,6 +467,7 @@ views.collect = (arg) => { const C = D.collect, r = C.routes.some(x => x[0] === 
   return `<section><span class="eyebrow">Regulation · Practice</span><h1 style="margin-top:6px">How to collect the registration documents</h1><p class="lead">${esc(C.intro)}</p></section>
   <section class="card"><h2>First: which route is your product on?</h2>${howto(['Pick the route; the steps and document lists below change to match it.', 'Tick each document when you have received it and checked it. Ticks are saved in this browser only, separately for each route.', 'Underlined document names open a full page about the document, with a sample.'])}<div class="seg" role="group" aria-label="Registration route" style="margin:10px 0">${C.routes.map(x => `<a class="btn${x[0] === r ? ' on' : ''}" href="#collect/${x[0]}"${x[0] === r ? ' aria-current="true"' : ''}>${esc(x[1])}</a>`).join(' ')}</div><p><strong>${esc(R[1])}:</strong> ${esc(R[2])}</p><p class="note" id="cprog"></p></section>
   ${steps}
+  ${flowCard('uzreg')}${flowCard('uzvar', { how: false })}
   <section class="card"><h2>Sources</h2>${srcLinks(C.src)}<p class="note" style="margin-top:8px">This path is a general guide built on the CTD. Country document lists change: check the regulator's current list for your route before you submit. <a href="#lesson/1-4">Lesson: registering a medicine in Uzbekistan</a> · <a href="#section/rg">Regulatory &amp; safety section</a></p><button type="button" class="btn" id="creset">Clear my ticks for this route</button></section>`; };
 views.standards = () => { const SR = [['ISO: Certification (ISO does not certify organisations)', 'https://www.iso.org/certification.html'], ['Amtivo: the three-year certification cycle', 'https://amtivo.com/uk/resources/insights/the-three-year-certification-cycle/'], ['ICH guidelines: Quality, Safety, Efficacy and Multidisciplinary', 'https://www.ich.org/page/ich-guidelines'], ['EMA presentation: introduction to the ICH guideline development process (PDF)', 'https://www.ema.europa.eu/en/documents/presentation/presentation-11-introduction-ich-guideline-development-process-l-lindstrom-m-bonelli-e-szepessy_en.pdf'], ['WHO: Good manufacturing practices', 'https://www.who.int/teams/health-product-and-policy-standards/standards-and-specifications/norms-and-standards/gmp'], ['Decree UP-137 of 19 August 2025, national legislation database', 'https://lex.uz']];
   const steps = (a) => `<ol class="cs">${a.map(x => `<li><strong>${x[0]}</strong><div>${x[1]}</div></li>`).join('')}</ol>`;
@@ -511,7 +528,7 @@ function selectNode(id) {
 let ro = null;
 function wire(v, arg) {
   if (ro) { ro.disconnect(); ro = null; }
-  if (v === 'fda') document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth' }); }));
+  if (v === 'fda' || v === 'flows') document.querySelectorAll('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.getElementById(a.dataset.jump).scrollIntoView({ behavior: 'smooth' }); }));
   if (v === 'collect') { const C = D.collect, r = C.routes.some(x => x[0] === arg) ? arg : 'full', key = 'collect-' + r, R = C.routes.find(x => x[0] === r);
     const boxes = [...document.querySelectorAll('.cchk')], prog = () => { const n = boxes.filter(b => b.checked).length; document.getElementById('cprog').textContent = `${n} of ${boxes.length} documents received and checked.`; };
     boxes.forEach(b => b.addEventListener('change', () => { const d = store.get(key, {}); b.checked ? d[b.dataset.id] = 1 : delete d[b.dataset.id]; store.set(key, d); prog(); })); prog();
@@ -616,7 +633,7 @@ function route() {
   const [v, ...rest] = h.split('/');
   return [v, rest.join('/')];
 }
-const TITLES = { home: '', sections: 'Sections', history: 'History', problems: 'Problems from practice', map: 'Lifecycle map', documents: 'Documents', library: 'Library', learn: 'Learn', practice: 'Practice', about: 'About', standards: 'Standards and certification', collect: 'Collect registration documents', expedited: 'Faster routes to approval', fda: 'FDA: five steps to approval', regulators: 'Regulators around the world', lesson: 'Lesson', guide: 'How to use Nexilix', names: 'Document name translator' };
+const TITLES = { home: '', sections: 'Sections', history: 'History', problems: 'Problems from practice', map: 'Lifecycle map', documents: 'Documents', library: 'Library', learn: 'Learn', practice: 'Practice', about: 'About', standards: 'Standards and certification', collect: 'Collect registration documents', expedited: 'Faster routes to approval', fda: 'FDA: five steps to approval', flows: 'Flowcharts', regulators: 'Regulators around the world', lesson: 'Lesson', guide: 'How to use Nexilix', names: 'Document name translator' };
 function render() {
   let [v, arg] = route();
   if (!views[v]) v = 'notfound';

@@ -7722,5 +7722,271 @@ window.ELIXUS = {
     ]
    }
   ]
+ },
+ "flows": {
+  "uzreg": {
+   "t": "Registering a medicine in Uzbekistan",
+   "sec": "rg",
+   "home": "#collect",
+   "rows": [
+    {
+     "k": "start",
+     "x": "Dossier and samples ready"
+    },
+    {
+     "k": "dec",
+     "x": "Registered by a WHO-Listed Authority or a WHO maturity level 4 authority?",
+     "yes": "Yes: reliance route, 60 days, no lab tests",
+     "no": "No: general route, 210 days (both routes follow the steps below)"
+    },
+    {
+     "k": "step",
+     "x": "Upload the dossier to the Centre's information system, signed electronically; deliver samples",
+     "d": "Paras 14 to 16"
+    },
+    {
+     "k": "step",
+     "x": "Primary review: completeness, foreign certificates, intellectual property",
+     "d": "Para 22(a)"
+    },
+    {
+     "k": "dec",
+     "x": "File complete and correct?",
+     "yes": "Yes",
+     "no": "No: 45 days to fix, else refused",
+     "loop": true
+    },
+    {
+     "k": "par",
+     "x": [
+      "Laboratory tests of samples (not for reliance)",
+      "Specialised expert review by scientific commissions"
+     ],
+     "d": "Run at the same time"
+    },
+    {
+     "k": "dec",
+     "x": "Any findings?",
+     "yes": "No findings",
+     "no": "Findings: 90 days to answer; an incomplete answer means refusal",
+     "loop": true
+    },
+    {
+     "k": "step",
+     "x": "GMP compliance check of the manufacturing site (not for reliance or WHO-prequalified)",
+     "d": "Para 11"
+    },
+    {
+     "k": "end",
+     "x": "Decision: certificate valid 5 years, sent within 2 working days"
+    }
+   ],
+   "src": [
+    [
+     "Cabinet of Ministers Resolution No. 738 of 24 November 2025, Annex 1",
+     "https://lex.uz"
+    ]
+   ]
+  },
+  "uzvar": {
+   "t": "Changes after registration in Uzbekistan",
+   "sec": "rg",
+   "home": "#collect",
+   "rows": [
+    {
+     "k": "start",
+     "x": "Something in the dossier changes (site, process, pack, label, tests)"
+    },
+    {
+     "k": "step",
+     "x": "Send a variation application with the documents, and samples or standards if needed",
+     "d": "Para 29"
+    },
+    {
+     "k": "dec",
+     "x": "Could the change harm quality, efficacy or safety?",
+     "yes": "No",
+     "no": "Yes: variation refused"
+    },
+    {
+     "k": "step",
+     "x": "Review in at most half the registration time",
+     "d": "Para 30"
+    },
+    {
+     "k": "end",
+     "x": "Change approved; old stock may be made and sold for 180 days"
+    },
+    {
+     "k": "note",
+     "x": "Renewal: apply in the 9 months before the certificate ends. No lab tests if production did not change (para 34)."
+    }
+   ],
+   "src": [
+    [
+     "Cabinet of Ministers Resolution No. 738 of 24 November 2025, Annex 1",
+     "https://lex.uz"
+    ]
+   ]
+  },
+  "fdaus": {
+   "t": "The US FDA path, with its decision points",
+   "sec": "rg",
+   "home": "#fda",
+   "rows": [
+    {
+     "k": "start",
+     "x": "Promising compound found"
+    },
+    {
+     "k": "step",
+     "x": "Preclinical laboratory and animal studies under GLP"
+    },
+    {
+     "k": "step",
+     "x": "Submit an IND (animal data, manufacturing, protocols, investigators)"
+    },
+    {
+     "k": "dec",
+     "x": "Clinical hold within 30 days?",
+     "yes": "No hold: trials may start",
+     "no": "Hold: fix the problems first",
+     "loop": true
+    },
+    {
+     "k": "step",
+     "x": "Phase 1 (20 to 100 people) → Phase 2 (up to several hundred) → Phase 3 (300 to 3,000)"
+    },
+    {
+     "k": "step",
+     "x": "Submit the NDA (or BLA for a biologic)"
+    },
+    {
+     "k": "dec",
+     "x": "Complete enough to file?",
+     "yes": "Yes: filed",
+     "no": "No: refused to file"
+    },
+    {
+     "k": "step",
+     "x": "Review: 10 months standard, 6 months priority; site inspections, labeling, advisory committee if needed"
+    },
+    {
+     "k": "dec",
+     "x": "Safe and effective for its use?",
+     "yes": "Approved",
+     "no": "Questions or more studies needed"
+    },
+    {
+     "k": "end",
+     "x": "Post-market monitoring: MedWatch, Sentinel, inspections"
+    }
+   ],
+   "src": [
+    [
+     "FDA: The drug development process",
+     "https://www.fda.gov/patients/learn-about-drug-and-device-approvals/drug-development-process"
+    ]
+   ]
+  },
+  "fdafast": {
+   "t": "Which FDA fast program can a medicine get?",
+   "sec": "rg",
+   "home": "#expedited",
+   "rows": [
+    {
+     "k": "start",
+     "x": "A medicine for a condition"
+    },
+    {
+     "k": "dec",
+     "x": "Is the condition serious?",
+     "yes": "Yes",
+     "no": "No: standard path (priority review also needs a serious condition)"
+    },
+    {
+     "k": "dec",
+     "x": "Does it meet an unmet medical need?",
+     "yes": "Yes: fast track possible",
+     "no": "No"
+    },
+    {
+     "k": "dec",
+     "x": "Early clinical evidence of substantial improvement over available therapy?",
+     "yes": "Yes: breakthrough therapy possible",
+     "no": "No"
+    },
+    {
+     "k": "dec",
+     "x": "Effect shown on a surrogate endpoint that predicts benefit?",
+     "yes": "Yes: accelerated approval possible, with confirmatory trials",
+     "no": "No"
+    },
+    {
+     "k": "dec",
+     "x": "At the application: significant improvement in safety or effectiveness?",
+     "yes": "Yes: priority review (6 months)",
+     "no": "No: standard review (10 months)"
+    },
+    {
+     "k": "note",
+     "x": "The answers are not exclusive: one medicine can get several programs."
+    }
+   ],
+   "src": [
+    [
+     "FDA: Fast track, breakthrough therapy, accelerated approval, priority review",
+     "https://www.fda.gov/patients/learn-about-drug-and-device-approvals/fast-track-breakthrough-therapy-accelerated-approval-priority-review"
+    ]
+   ]
+  },
+  "pv": {
+   "t": "What happens to a side-effect report (EU practice)",
+   "sec": "rg",
+   "home": "#sector/PV",
+   "rows": [
+    {
+     "k": "start",
+     "x": "A report arrives from a patient, doctor, pharmacist, study or publication"
+    },
+    {
+     "k": "dec",
+     "x": "Does it have the four minimum items: a patient, a reporter, a suspect medicine and a reaction?",
+     "yes": "Yes: a valid case",
+     "no": "No: follow up to get the missing items",
+     "loop": true
+    },
+    {
+     "k": "step",
+     "x": "Enter it in the safety database as an ICSR; code the reaction and check causality"
+    },
+    {
+     "k": "dec",
+     "x": "Is the reaction serious (death, life-threatening, hospital stay, disability, birth defect, or medically important)?",
+     "yes": "Serious: report to the authority within 15 days",
+     "no": "Not serious: report within 90 days"
+    },
+    {
+     "k": "step",
+     "x": "Look for signals across all cases and other data"
+    },
+    {
+     "k": "dec",
+     "x": "A new risk confirmed?",
+     "yes": "Yes: update the SmPC and leaflet, the RMP, and tell doctors (DHPC) if urgent",
+     "no": "No: keep monitoring; summarise in the next PSUR"
+    }
+   ],
+   "src": [
+    [
+     "EU Good pharmacovigilance practices (GVP) Module VI: management and reporting of adverse reactions",
+     "https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/good-pharmacovigilance-practices-gvp"
+    ],
+    [
+     "Directive 2001/83/EC, Article 107(3): serious reactions within 15 days, non-serious within 90 days; EMA EudraVigilance electronic reporting",
+     "https://www.ema.europa.eu/en/human-regulatory-overview/research-development/pharmacovigilance-research-development/eudravigilance/eudravigilance-electronic-reporting"
+    ]
+   ]
+  }
  }
 };
